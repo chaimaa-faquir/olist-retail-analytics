@@ -1,0 +1,18 @@
+// Mesures du modèle sémantique sm_olist (Direct Lake sur lh_gold)
+
+// fact_sales : un article vendu
+Revenue = SUM ( fact_sales[price] )                       // format : R$ (réais brésiliens)
+Sellers orders = DISTINCTCOUNT ( fact_sales[order_id] )   // commandes par vendeur (dim_seller n'est reliée qu'à fact_sales)
+
+// fact_orders : une commande
+Orders = DISTINCTCOUNT ( fact_orders[order_id] )
+Orders Display = FORMAT ( [Orders], "#,0" )               // affichage complet (99,441) dans la carte
+Avg Delivery Days = AVERAGE ( fact_orders[delivery_days] )
+Avg Review Score = AVERAGE ( fact_orders[review_score] )
+
+// Taux de retard, calculé sur les commandes livrées uniquement
+% Late =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[is_late] = TRUE () ),
+    COUNT ( fact_orders[delivered_date] )
+)
